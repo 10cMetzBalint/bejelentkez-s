@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bejelentkezés / Regisztráció</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+    .tabs {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+    }
+    .tab {
+      cursor: pointer;
+      padding: 5px 10px;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active {
+      border-color: #333;
+      font-weight: bold;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    input[type=email], input[type=password] {
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .btn {
+      margin-top: 15px;
+      padding: 10px;
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+    .note {
+      font-size: 13px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="title">Bejelentkezés</h1>
+
+    <div class="tabs">
+      <div id="tab-login" class="tab active">Bejelentkezés</div>
+      <div id="tab-register" class="tab">Regisztráció</div>
+    </div>
+
+    <form id="form-login" novalidate>
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" required>
+      <div class="error hidden" id="login-email-error"></div>
+
+      <label for="login-password">Jelszó</label>
+      <input id="login-password" type="password" required>
+      <div class="error hidden" id="login-password-error"></div>
+
+      <button type="submit" class="btn">Bejelentkezés</button>
+      <div id="login-feedback" class="note"></div>
+    </form>
+
+    <form id="form-register" class="hidden" novalidate>
+      <label for="reg-email">Email</label>
+      <input id="reg-email" type="email" required>
+      <div class="error hidden" id="reg-email-error"></div>
+
+      <label for="reg-pass1">Jelszó</label>
+      <input id="reg-pass1" type="password" required>
+      <div class="error hidden" id="reg-pass1-error"></div>
+
+      <label for="reg-pass2">Jelszó mégegyszer</label>
+      <input id="reg-pass2" type="password" required>
+      <div class="error hidden" id="reg-pass2-error"></div>
+
+      <button type="submit" class="btn">Regisztráció</button>
+      <div id="reg-feedback" class="note"></div>
+    </form>
+  </div>
+
+  <script>
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const formLogin = document.getElementById('form-login');
+    const formRegister = document.getElementById('form-register');
+    const title = document.getElementById('title');
+
+    function switchTo(mode){
+      if(mode === 'login'){
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        formLogin.classList.remove('hidden');
+        formRegister.classList.add('hidden');
+        title.textContent = 'Bejelentkezés';
+      } else {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        formRegister.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+        title.textContent = 'Regisztráció';
+      }
+      clearAllMessages();
+    }
+
+    tabLogin.addEventListener('click', ()=>switchTo('login'));
+    tabRegister.addEventListener('click', ()=>switchTo('register'));
+
+    function showError(fieldId, msg){
+      const err = document.getElementById(fieldId + '-error');
+      if(err){ err.textContent = msg; err.classList.remove('hidden'); }
+    }
+    function hideError(fieldId){
+      const err = document.getElementById(fieldId + '-error');
+      if(err){ err.textContent=''; err.classList.add('hidden'); }
+    }
+    function clearAllMessages(){
+      ['login-email','login-password','reg-email','reg-pass1','reg-pass2'].forEach(hideError);
+      document.getElementById('login-feedback').textContent='';
+      document.getElementById('reg-feedback').textContent='';
+    }
+
+    formLogin.addEventListener('submit', function(e){
+      e.preventDefault(); clearAllMessages();
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+      let ok = true;
+      if(!EMAIL_RE.test(email)){
+        showError('login-email', 'Érvénytelen email.'); ok=false;
+      }
+      if(pass.length < 1){
+        showError('login-password', 'Adj meg jelszót.'); ok=false;
+      }
+      if(!ok){ document.getElementById('login-feedback').textContent = 'Hibás adatok.'; return; }
+      document.getElementById('login-feedback').textContent = 'Sikeres bejelentkezés.';
+      document.getElementById('login-password').value = '';
+    });
+
+    formRegister.addEventListener('submit', function(e){
+      e.preventDefault(); clearAllMessages();
+      const email = document.getElementById('reg-email').value.trim();
+      const p1 = document.getElementById('reg-pass1').value;
+      const p2 = document.getElementById('reg-pass2').value;
+      let ok = true;
+      if(!EMAIL_RE.test(email)){
+        showError('reg-email', 'Érvénytelen email.'); ok=false;
+      }
+      if(p1.length < 6){
+        showError('reg-pass1', 'Legalább 6 karakter kell.'); ok=false;
+      }
+      if(p1 !== p2){
+        showError('reg-pass2', 'A jelszavak nem egyeznek.'); ok=false;
+      }
+      if(!ok){ document.getElementById('reg-feedback').textContent = 'Hibás adatok.'; return; }
+      document.getElementById('reg-feedback').textContent = 'Sikeres regisztráció.';
+      document.getElementById('reg-pass1').value='';
+      document.getElementById('reg-pass2').value='';
+    });
+  </script>
+</body>
+</html>
